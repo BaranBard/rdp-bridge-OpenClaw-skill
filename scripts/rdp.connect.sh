@@ -9,13 +9,28 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/_lib.sh"
 
 HOST="${1:-}"
-PORT="${2:-3389}"
-USER="${3:-}"
+ARG2="${2:-}"
+ARG3="${3:-}"
+
+# Support both: HOST [PORT] USER  and  HOST USER (default port).
+PORT="3389"
+USER=""
+if [[ -n "$ARG3" ]]; then
+  PORT="$ARG2"
+  USER="$ARG3"
+elif [[ -n "$ARG2" ]]; then
+  if [[ "$ARG2" =~ ^[0-9]+$ ]]; then
+    PORT="$ARG2"
+  else
+    USER="$ARG2"
+  fi
+fi
 
 if [[ -z "$HOST" || -z "$USER" ]]; then
   echo "Usage: rdp.connect HOST [PORT] USER" >&2
   echo "Examples:" >&2
   echo "  ./scripts/rdp.connect.sh 192.168.1.10 3389 Administrator" >&2
+  echo "  ./scripts/rdp.connect.sh 192.168.1.10 Administrator" >&2
   exit 2
 fi
 
@@ -53,9 +68,15 @@ RDP_USER="$USER"
 RDP_STARTED_AT="$(date -Iseconds)"
 rdp_save_state
 
+# Reset log
+: > "$LOG_FILE"
+
 # Launch FreeRDP.
 # NOTE: FreeRDP takes password via command line (/p:), which may be visible in process listings
 # to other users on the same machine. Prefer a single-user host.
+
+RDP_GDI="${RDP_GDI:-sw}"
+RDP_EXTRA_ARGS=(${RDP_EXTRA_ARGS:-})
 
 CMD=(
   xfreerdp
@@ -67,7 +88,8 @@ CMD=(
   "-clipboard"
   "+auto-reconnect"
   "/network:auto"
-  "/gdi:hw"
+  "/gdi:${RDP_GDI}"
+  "${RDP_EXTRA_ARGS[@]}"
 )
 
 # Detach but keep logs.
@@ -79,5 +101,6 @@ if rdp_is_running; then
   echo "Log: $LOG_FILE"
 else
   echo "Failed to start xfreerdp. See log: $LOG_FILE" >&2
+  rdp_log_tail 80 >&2 || true
   exit 1
 fi

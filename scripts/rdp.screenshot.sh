@@ -8,6 +8,7 @@ source "$SCRIPT_DIR/_lib.sh"
 rdp_load_state
 export DISPLAY="${RDP_DISPLAY:-$(rdp_default_display)}"
 
+rdp_require_cmd xdpyinfo
 if ! xdpyinfo -display "$DISPLAY" >/dev/null 2>&1; then
   echo "X display not available: DISPLAY=$DISPLAY" >&2
   exit 1

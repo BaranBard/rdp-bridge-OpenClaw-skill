@@ -55,6 +55,8 @@ All commands live in `skills/rdp-bridge/scripts/`.
 
 ```bash
 ./scripts/rdp.connect.sh HOST [PORT] USER
+# or (default port 3389)
+./scripts/rdp.connect.sh HOST USER
 ```
 
 - Password source:
@@ -74,6 +76,10 @@ By default it uses `DISPLAY=:99` (matching `computer-use`). Override if needed:
 export RDP_DISPLAY=:100
 ./scripts/rdp.connect.sh 10.0.0.5 3389 user
 ```
+
+Optional env knobs:
+- `RDP_GDI=sw|hw` (default `sw`, safer for Xvfb/headless)
+- `RDP_EXTRA_ARGS="/gfx /dynamic-resolution"` to pass through to xfreerdp
 
 ### rdp.status
 

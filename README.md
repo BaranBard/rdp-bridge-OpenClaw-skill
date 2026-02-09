@@ -37,6 +37,8 @@ cd skills/rdp-bridge
 export OPENCLAW_RDP_PASS='***'
 
 ./scripts/rdp.connect.sh 192.168.88.60 3389 baranbard
+# or (default port 3389)
+./scripts/rdp.connect.sh 192.168.88.60 baranbard
 ./scripts/rdp.screenshot.sh > shot.b64
 ./scripts/rdp.click.sh 512 384 left
 ./scripts/rdp.type.sh "hello"
@@ -45,6 +47,10 @@ export OPENCLAW_RDP_PASS='***'
 ```
 
 See `SKILL.md` for full docs and OpenClaw config env-var example.
+
+Optional env knobs:
+- `RDP_GDI=sw|hw` (default `sw`, better for Xvfb/headless)
+- `RDP_EXTRA_ARGS="/gfx /dynamic-resolution"` to pass through to xfreerdp
 
 ## Notes
 

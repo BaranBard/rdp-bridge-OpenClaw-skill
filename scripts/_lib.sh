@@ -36,10 +36,25 @@ rdp_is_running() {
     local pid
     pid="$(cat "$PID_FILE" 2>/dev/null || true)"
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-      return 0
+      local comm
+      comm="$(ps -p "$pid" -o comm= 2>/dev/null || true)"
+      if [[ "$comm" == *xfreerdp* ]]; then
+        return 0
+      fi
+      # Stale/foreign PID file. Remove it to avoid killing unrelated process.
+      rm -f "$PID_FILE" 2>/dev/null || true
+    else
+      rm -f "$PID_FILE" 2>/dev/null || true
     fi
   fi
   return 1
+}
+
+rdp_log_tail() {
+  local lines="${1:-50}"
+  if [[ -f "$LOG_FILE" ]]; then
+    tail -n "$lines" "$LOG_FILE"
+  fi
 }
 
 rdp_require_cmd() {
